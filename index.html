@@ -49,9 +49,21 @@
 			.range {
 				width: 480px;
 				margin: auto;
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.5rem;
+				color: #fff;
+			}
+			input,
+			button {
+				font: inherit;
+				font-size: max(1rem, 1em);
 			}
 			input[type="range"] {
-				width: 412px;
+				flex: 1 1 12rem;
+				width: auto;
+				min-inline-size: 8rem;
 			}
 			#rangevalue {
 				text-align: center;
@@ -62,15 +74,18 @@
 	<body>
 		<div class="container">
 			<canvas id="canvas" style="display:none;"></canvas>
-			<h1>グリッチレンジ</h1>
-			<div class="imgWrap"><img id="glitch" src="" width="480" height="480" alt=""></div>
+			<h1 lang="ja">グリッチレンジ</h1>
+			<div class="imgWrap"><img id="glitch" alt="Glitched JPEG" decoding="async"></div>
 			<div class="range">
-				<input id="range" type="range" min="0" max="0.9995" step="0.0005" onchange="rangevalue.value=value" />
-				<output id="rangevalue">0.5</output>
-				<input id="stop" type="button" value="STOP" onclick="stopTimer()">
-				<input id="start" type="button" value="RESTART" onclick="startTimer()" disabled="disabled">
-				<input id="upload" type="file" name="file">
-				<button id="submit" type="button" onclick="upload()" accept="image/*">出力</button>
+				<label for="range" lang="ja">強度</label>
+				<input id="range" type="range" min="0" max="0.9995" step="0.0005" value="0.8">
+				<output id="rangevalue" for="range">0.8</output>
+				<input id="stop" type="button" value="STOP" aria-keyshortcuts="A">
+				<input id="start" type="button" value="RESTART" aria-keyshortcuts="S" disabled>
+				<label for="upload" lang="ja">画像
+					<input id="upload" type="file" name="file" accept="image/png,image/jpeg,image/gif" aria-keyshortcuts="Z">
+				</label>
+				<button id="submit" type="button" lang="ja" aria-keyshortcuts="X">出力</button>
 			</div>
 		</div>
 		<script src="js/glitch.js"></script>
