@@ -1,4 +1,4 @@
 # glitchapp
-Glitch the JPEG image with Range bar
+Glitch the image with slider
 
 https://glitch.yamanoku.app/
