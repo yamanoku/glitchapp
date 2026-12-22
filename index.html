@@ -39,15 +39,17 @@
 			.imgWrap {
 				margin: 30px auto;
 				overflow: hidden;
-				width: 480px;
-				height: 480px;
+				width: min(400px, 100%);
+				aspect-ratio: 1;
 			}
 			.imgWrap img {
-				max-width: 100%;
-				height: auto;
+				display: block;
+				width: 100%;
+				height: 100%;
+				object-fit: contain;
 			}
 			.range {
-				width: 480px;
+				width: min(400px, 100%);
 				margin: auto;
 				display: flex;
 				flex-wrap: wrap;
@@ -75,7 +77,7 @@
 		<div class="container">
 			<canvas id="canvas" style="display:none;"></canvas>
 			<h1 lang="ja">グリッチアプリ</h1>
-			<div class="imgWrap"><img id="glitch" alt="Glitched JPEG" decoding="async"></div>
+			<div class="imgWrap"><img id="glitch" src="assets/yamanoku.png" width="400" height="400" alt="Glitched Image" fetchpriority="high"></div>
 			<div class="range">
 				<label for="range" lang="ja">強度</label>
 				<input id="range" type="range" min="0" max="0.9995" step="0.0005" value="0.8">
