@@ -23,7 +23,8 @@ let threshold = Number(rangeInput.value);
 let running = false;
 let timerId = null;
 let pendingDataUrl = null;
-const liveObjectUrls = [];
+let displayedUrl = null;
+let displayToken = 0;
 
 function fitSize(width, height) {
   const scale = Math.min(THUMBWIDTH / width, THUMBHEIGHT / height, 1);
@@ -53,11 +54,27 @@ function pickPair() {
 
 function showBytes(bytes) {
   const url = URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
-  liveObjectUrls.push(url);
-  glitchImg.src = url;
-  while (liveObjectUrls.length > 2) {
-    URL.revokeObjectURL(liveObjectUrls.shift());
-  }
+  const token = ++displayToken;
+  const probe = new Image();
+  const drop = () => {
+    if (url !== displayedUrl) URL.revokeObjectURL(url);
+  };
+  probe.onload = () => {
+    if (token !== displayToken) {
+      drop();
+      return;
+    }
+    const previous = displayedUrl;
+    const reveal = () => {
+      if (previous && previous !== url) URL.revokeObjectURL(previous);
+    };
+    glitchImg.addEventListener("load", reveal, { once: true });
+    glitchImg.addEventListener("error", reveal, { once: true });
+    displayedUrl = url;
+    glitchImg.src = url;
+  };
+  probe.onerror = drop;
+  probe.src = url;
 }
 
 function glitch() {
