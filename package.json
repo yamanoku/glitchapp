@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "cf deploy ."
+    "build": "tsrs -p tsconfig.json",
+    "typecheck": "tsrs -p tsconfig.json --noEmit",
+    "deploy": "npm run build && cf deploy ."
   },
   "devDependencies": {
-    "cf": "1.4.0"
+    "cf": "1.4.0",
+    "tsrs": "7.1.0",
+    "typescript": "7.1.2"
   }
 }
