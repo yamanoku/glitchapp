@@ -6,26 +6,38 @@ const JPEG_QUALITY = 0.92;
 // Search bytes that tend to make the JPEG undecodable if used as the replace-from value.
 const SKIP_SEARCH_BYTES = new Set([1, 2, 3, 4, 6, 7, 8, 9, 12, 16, 17, 24, 29, 34]);
 
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-const glitchImg = document.getElementById("glitch");
-const rangeInput = document.getElementById("range");
-const rangeValue = document.getElementById("rangevalue");
-const startButton = document.getElementById("start");
-const stopButton = document.getElementById("stop");
-const fileInput = document.getElementById("upload");
-const applyButton = document.getElementById("submit");
+const canvas = getElement<HTMLCanvasElement>("canvas");
+const ctx = getCanvasContext(canvas);
+const glitchImg = getElement<HTMLImageElement>("glitch");
+const rangeInput = getElement<HTMLInputElement>("range");
+const rangeValue = getElement<HTMLOutputElement>("rangevalue");
+const startButton = getElement<HTMLInputElement>("start");
+const stopButton = getElement<HTMLInputElement>("stop");
+const fileInput = getElement<HTMLInputElement>("upload");
+const applyButton = getElement<HTMLButtonElement>("submit");
 
 const image = new Image();
-let baseBytes = null;
+let baseBytes: Uint8Array | null = null;
 let threshold = Number(rangeInput.value);
 let running = false;
-let timerId = null;
-let pendingDataUrl = null;
-let displayedUrl = null;
+let timerId: ReturnType<typeof setTimeout> | null = null;
+let pendingDataUrl: string | null = null;
+let displayedUrl: string | null = null;
 let displayToken = 0;
 
-function fitSize(width, height) {
+function getElement<T extends HTMLElement>(id: string): T {
+  const element = document.getElementById(id);
+  if (!element) throw new Error(`Missing element: #${id}`);
+  return element as T;
+}
+
+function getCanvasContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("2D canvas context is not available");
+  return ctx;
+}
+
+function fitSize(width: number, height: number): { width: number; height: number } {
   const scale = Math.min(THUMBWIDTH / width, THUMBHEIGHT / height, 1);
   return {
     width: Math.max(1, Math.round(width * scale)),
@@ -33,7 +45,7 @@ function fitSize(width, height) {
   };
 }
 
-function dataUrlToBytes(dataUrl) {
+function dataUrlToBytes(dataUrl: string): Uint8Array<ArrayBuffer> {
   const base64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
   const binary = atob(base64);
   const bytes = new Uint8Array(binary.length);
@@ -43,15 +55,15 @@ function dataUrlToBytes(dataUrl) {
   return bytes;
 }
 
-function pickPair() {
-  let from;
+function pickPair(): [number, number] {
+  let from: number;
   do {
     from = Math.floor(Math.random() * 100);
   } while (SKIP_SEARCH_BYTES.has(from));
   return [from, Math.floor(Math.random() * 100)];
 }
 
-function showBytes(bytes) {
+function showBytes(bytes: Uint8Array<ArrayBuffer>): void {
   const url = URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
   const token = ++displayToken;
   const probe = new Image();
@@ -115,7 +127,7 @@ function stopTimer() {
   startButton.disabled = false;
 }
 
-function captureSource() {
+function captureSource(): void {
   const { width, height } = fitSize(image.naturalWidth, image.naturalHeight);
   canvas.width = width;
   canvas.height = height;
@@ -146,16 +158,18 @@ function syncThreshold() {
 rangeInput.addEventListener("input", syncThreshold);
 syncThreshold();
 
-function isSupportedImage(file) {
+function isSupportedImage(file: File): boolean {
   return /^image\/(png|jpe?g|gif)$/.test(file.type);
 }
 
 fileInput.addEventListener("change", (event) => {
-  const file = event.target.files?.[0];
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+  const file = target.files?.[0];
   if (!file || !isSupportedImage(file)) return;
   const reader = new FileReader();
   reader.onload = () => {
-    pendingDataUrl = reader.result;
+    if (typeof reader.result === "string") pendingDataUrl = reader.result;
   };
   reader.readAsDataURL(file);
 });
