@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:best-practices"],
+  "packageRules": [
+    {
+      "description": "Keep the TypeScript compiler and tsrs in sync",
+      "matchPackageNames": ["typescript", "tsrs"],
+      "groupName": "TypeScript toolchain"
+    }
+  ]
+}
